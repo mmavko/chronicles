@@ -1,0 +1,16 @@
+{
+  "name": "chronicles",
+  "owner": {
+    "name": "Myron Mavko"
+  },
+  "metadata": {
+    "description": "Chronicles: persistent project memory for coding agents."
+  },
+  "plugins": [
+    {
+      "name": "chronicles",
+      "source": "./",
+      "description": "Persistent project memory for coding agents: decision entries, a budgeted digest, and a checker."
+    }
+  ]
+}
