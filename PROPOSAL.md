@@ -110,7 +110,7 @@ Rules for retrieval:
 
 ## 5. `chronicles-check` (spec only)
 
-It is Python 3, standard library only, and reads `.chronicles/` from the current directory. Entries before `config: since` are legacy: only E2 and E4 apply to them, and fields are not required.
+It is Python 3, standard library only, and reads `.chronicles/` from the current directory. Entries before `config: since` are legacy: they are immutable history that cannot be fixed, so the check raises nothing on them (ruled at adoption, after two projects hit unfixable legacy errors). The cutover map is still checked.
 
 **Errors** (exit 1):
 - **E1** — the digest is over `budget_words`. Default 3,000 words, about 4k tokens.

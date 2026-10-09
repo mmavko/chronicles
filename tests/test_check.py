@@ -319,12 +319,12 @@ class Legacy(unittest.TestCase):
         t.sub(".chronicles/digest.md", "## Gotchas", "## Gotchas\n- extra line.\n")
         self.assertEqual(t.codes()[:2], (0, []))
 
-    def test_legacy_bad_pointer_and_bad_relation_still_fail(self):
+    def test_legacy_bad_pointer_and_bad_relation_are_not_errors(self):
         t = Tree(self)
         t.entry("2026-01-05-0900-legacy-with-broken-pointers", "# x\nSee [[missing-one]].\n[refines: entries/2026-01-01-0000-nope.md]\n")
         rc, codes, _ = t.codes()
-        self.assertEqual(rc, 1)
-        self.assertEqual(sorted(set(codes)), ["E2", "E4"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(codes, [])  # history cannot be fixed, so it is not checked
 
     def test_legacy_bracket_supersedes_feeds_e6(self):
         # clean fixture: digest cites both L_OLD and L_NEW (passes); cite only L_OLD and it fails
