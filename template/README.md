@@ -147,7 +147,7 @@ orientation cost and missed-question counts. `--signal` is the short form for th
 
 Errors: E1 digest over budget; E2 a pointer (`[[slug]]`, `entries/` path, `changes:` or
 `authority:` file) does not resolve; E3 a v2 entry is malformed; E4 a `supersedes:` or
-`refines:` target is missing, is the entry itself, or is newer; E5 an Open item has no id or a
+`refines:` target is missing or is the entry itself; E5 an Open item has no id or a
 duplicate id, or an already-applied entry closes an id still listed; E6 the digest points to a
 superseded entry and not also to its successor.
 
