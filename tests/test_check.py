@@ -204,7 +204,7 @@ class Errors(unittest.TestCase):
                                    fields="kind: correction\nchanges: README.md\n" + extra))
             self.assertNotIn("E3", t.codes()[1])
 
-    def test_e4_missing_self_and_newer_targets(self):
+    def test_e4_missing_and_self_targets(self):
         e = ".chronicles/entries/%s.md" % D_CLOSE
         t = Tree(self)
         t.sub(e, "refines: entries/%s.md" % D_OPEN, "supersedes: entries/2026-01-01-0000-never-existed.md")
@@ -216,7 +216,8 @@ class Errors(unittest.TestCase):
         self.assertIn("names the entry itself", t.codes()[2])
         t = Tree(self)
         t.sub(".chronicles/entries/%s.md" % D_OPEN, "kind: finding", "kind: finding\nrefines: entries/%s.md" % D_CLOSE)
-        self.assertIn("is newer than the entry", t.codes()[2])
+        # entries carry the event's time, so refining a later-stamped entry is allowed
+        self.assertNotIn("E4", t.codes()[1])
 
     def test_e5_open_item_without_id_and_duplicate(self):
         t = Tree(self)

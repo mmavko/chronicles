@@ -331,8 +331,6 @@ class Project:
             if a in self.entries and b in self.entries:
                 if a == b:
                     add("E4", where, "superseded: entry supersedes itself")
-                elif self.entries[a].ts > self.entries[b].ts:
-                    add("E4", where, "superseded: %s is newer than %s" % (a, b))
 
         # E6
         for i, line in non_fenced_lines(self.digest):
@@ -369,8 +367,8 @@ class Project:
                     add("E4", where, "%s names the entry itself" % field)
                 elif t not in self.entries:
                     add("E4", where, "%s target %s does not exist" % (field, t))
-                elif self.entries[t].ts > e.ts:
-                    add("E4", where, "%s target %s is newer than the entry" % (field, t))
+                # No "target is newer" test: entries carry the event's time, not the
+                # writing time, so an entry may rightly refine one written before it.
         if e.legacy:
             return
         # E3
