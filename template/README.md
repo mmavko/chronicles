@@ -61,12 +61,12 @@ candidate entry text, or writes the entry file in its own branch, and never touc
 The fields sit directly under the H1, not in YAML. Each is greppable as `^field:`.
 
 ```
-# 2026-10-09 1327 — Approval keeps a status the member set (reverses §10.5 revert)
+# 2026-10-09 1327 — Sessions expire after 30 days of inactivity, not 7 (reverses the 7-day rule)
 kind: decision              # decision | finding | correction | event      (required)
-changes: docs/architecture.md §10.5; task 0803   # files or things this changed; or "chronicles only"   (required)
-supersedes: entries/2026-09-10-2230-review-sweep.md   # required when an answer is replaced; repeatable
+changes: docs/architecture.md §4.2; src/auth/session.ts   # files or things this changed; or "chronicles only"   (required)
+supersedes: entries/2026-09-10-2230-session-lifetime.md   # required when an answer is replaced; repeatable
 refines: …                  # optional; the earlier answer still stands
-closes: status-after-approval   # open-item ids this answers
+closes: session-lifetime   # open-item ids this answers
 opens: new-id — the question — decides: legal   # new open item, with the line to add
 missed: …                   # kind: correction only: the entry the agent overlooked
 
@@ -115,7 +115,7 @@ authority: <the binding docs' map, a path; or none>
 
 ## Now        (at most 300 words; rewritten on every update)
 ## Open       (each item has an id; an entry's `closes: <id>` removes it)
-- [art6-basis] Art. 6 basis: consent or contract? Decides: legal. → [[2026-09-10-1409-…]]
+- [cache-ttl] How long may the CDN cache the app bundle? Decides: engineering. → [[2026-09-10-1409-…]]
 ## Rules      (present-tense law with no binding home; with no binding docs, all current decisions)
 - <statement>. → [[entry-slug]]
 ## Gotchas    (hazards that still bite; one line, one pointer)
