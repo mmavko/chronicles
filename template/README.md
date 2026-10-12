@@ -1,4 +1,4 @@
-<!-- chronicles-version: 0.1.0 -->
+<!-- chronicles-version: 0.1.1 -->
 # Chronicles — the procedure
 
 This folder is the project's memory, written and used by the agent. It holds **why** and
