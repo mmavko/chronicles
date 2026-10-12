@@ -31,7 +31,7 @@ Pick the mode by what exists.
    CLAUDE.md, and shrink its recording section to the one pointer in Bootstrap step 3.
 3. Run `.chronicles/check`. Expect errors on the old digest; that is what step 4 fixes.
 4. Tell the human what is next; do not do it inline. It needs a subagent pass and a review,
-   and is specified in chronicles `PROPOSAL.md` section 8:
+   and is specified in `${CLAUDE_PLUGIN_ROOT}/docs/design-v2.md` section 8:
    - Write the cutover entry (`kind: event`) whose body holds the **supersession map**: lines
      `superseded: entries/A by entries/B`, found by a pass over the entries that mention a
      correction. The checker reads them as `supersedes:` on B.

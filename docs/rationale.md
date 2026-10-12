@@ -1,7 +1,7 @@
 # Why chronicles is built this way
 
 For maintainers. The procedure agents follow is `template/README.md`; the v2 design and its
-rulings are in `PROPOSAL.md`. This file keeps the reasoning that did not change between
+rulings are in `docs/design-v2.md`. This file keeps the reasoning that did not change between
 versions: the facts about agents and the Claude Code harness that the design depends on.
 
 ## The model: an event log plus a view

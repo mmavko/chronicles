@@ -1,4 +1,4 @@
-# chronicles-version: 0.1.1
+# chronicles-version: 0.1.2
 # Project settings for chronicles. Read by .chronicles/check.
 format: 3
 # Most words the digest may hold. Over this, the check fails and a reconcile is due.

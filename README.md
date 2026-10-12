@@ -5,7 +5,7 @@ used by the agent itself. A `.chronicles/` folder holds immutable decision entri
 small digest. A SessionStart hook says the memory exists, the model-invoked `record` skill
 writes entries when a decision lands, and a stdlib Python checker keeps the digest honest.
 
-The design is `PROPOSAL.md`; why it is shaped this way is `docs/rationale.md`.
+The design and its rulings are `docs/design-v2.md` (where it and `template/README.md` differ, the template is current); why it is shaped this way is `docs/rationale.md`.
 
 ## Install
 
@@ -26,7 +26,6 @@ skills/init/          bootstrap, adopt (from v1) and upgrade
 hooks/hooks.json      SessionStart -> scripts/signal.sh (a signal, never content)
 scripts/chronicles-check   the checker: E1-E6 errors, W1-W6 warnings, --signal/--list/--who/--metrics
 scripts/signal.sh     bounded start-up signal; silent without .chronicles/
-scripts/migrate-v1.sh the old single-file chronicles.md -> folder format
 template/             README.md (the procedure), digest.md, config: what init copies into a project
 docs/                 rationale.md; history/ holds the v1 single-file approach
 tests/                python3 -m unittest discover tests

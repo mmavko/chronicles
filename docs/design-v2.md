@@ -1,6 +1,6 @@
 # Chronicles v2 — proposal
 
-Status: approved by the owner on 2026-10-09 (§9 records the rulings). Evidence: the reference project, 3 months, 212 entries (figures in the brief that commissioned this). Plugin facts: code.claude.com/docs/en/plugins-reference (manifest, layout, `${CLAUDE_PLUGIN_ROOT}`, `bin/`), /docs/en/plugin-marketplaces (marketplace.json, `marketplace add`), /docs/en/plugins/install (scopes, cloud sessions).
+Status: approved by the owner on 2026-10-09 (§9 records the rulings). Built as plugin 0.1.x; where this design and `template/README.md` differ (for example, legacy entries now raise nothing), the template is current. Evidence: the reference project, 3 months, 212 entries (figures in the brief that commissioned this). Plugin facts: code.claude.com/docs/en/plugins-reference (manifest, layout, `${CLAUDE_PLUGIN_ROOT}`, `bin/`), /docs/en/plugin-marketplaces (marketplace.json, `marketplace add`), /docs/en/plugins/install (scopes, cloud sessions).
 
 ## 1. Principle
 
