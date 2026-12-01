@@ -200,4 +200,4 @@ All seven recommendations below were accepted as written. Also ruled: only `kind
 4. **Ship the checker into each project.** *Recommend yes,* as a version-stamped vendored copy, so that cloud sessions, CI and collaborators without the plugin can run it. The cost: one more file for `init --upgrade` to keep current.
 5. **A git pre-commit hook that runs the check.** *Recommend no by default.* It would block humans' unrelated commits over a digest warning. The agent runs the check before committing (§4.4), and the session signal reports drift.
 6. **Naming.** `migrate-v1.sh` already calls today's folder format "v2". *Recommend `format: 3` in `config`,* and "Chronicles v2" only as the product name. Otherwise the two v2s will be confused.
-7. **Repo visibility.** *Recommend private* until the reference project has run a month on it. Then decide whether to publish.
+7. **Repo visibility.** *Recommend private* until the reference project has run a month on it. Then decide whether to publish. *Resolved: published in December 2026.*
