@@ -345,6 +345,68 @@ class Legacy(unittest.TestCase):
         self.assertEqual(t.codes()[:2], (0, []))
 
 
+class HistoricalPaths(unittest.TestCase):
+    """An entry's changes: path resolves if git history shows it once existed; nothing else does."""
+
+    def git(self, t, *args, env=None):
+        p = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com",
+                            "-c", "commit.gpgsign=false", *args], cwd=t.root, env=env,
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+    def repo_with_moved_file(self):
+        """Clean fixture in git; D_CLOSE's changes: names docs/old/notes.md, since moved away."""
+        if not shutil.which("git"):
+            self.skipTest("git not installed")
+        t = Tree(self)
+        t.write("docs/old/notes.md", "notes\n")
+        t.sub(".chronicles/entries/%s.md" % D_CLOSE, "changes: README.md", "changes: docs/old/notes.md §2")
+        self.git(t, "init", "-q")
+        self.git(t, "add", "-A")
+        self.git(t, "commit", "-q", "-m", "one")
+        self.git(t, "mv", "docs/old", "archive")
+        self.git(t, "commit", "-q", "-m", "move")
+        self.assertFalse(os.path.exists(t.path("docs/old/notes.md")))
+        return t
+
+    def test_moved_file_and_moved_folder_resolve(self):
+        t = self.repo_with_moved_file()
+        self.assertEqual(t.codes()[:2], (0, []), t.run()[1])
+        t.sub(".chronicles/entries/%s.md" % D_CLOSE, "changes: docs/old/notes.md §2", "changes: docs/old/")
+        self.assertEqual(t.codes()[:2], (0, []), t.run()[1])
+
+    def test_path_that_never_existed_still_fails(self):
+        t = self.repo_with_moved_file()
+        t.sub(".chronicles/entries/%s.md" % D_CLOSE, "changes: docs/old/notes.md §2",
+              "changes: docs/old/notes.md; docs/never.md; docs/old/nev")
+        rc, codes, out = t.codes()
+        self.assertEqual((rc, codes), (1, ["E2", "E2"]), out)
+        self.assertIn("path docs/never.md does not resolve", out)
+        self.assertIn("path docs/old/nev does not resolve", out)
+
+    def test_digest_authority_is_checked_against_the_current_tree(self):
+        t = self.repo_with_moved_file()
+        t.digest("authority: README.md", "authority: docs/old/notes.md")
+        rc, codes, out = t.codes()
+        self.assertEqual((rc, codes), (1, ["E2"]), out)
+        self.assertIn("E2 digest.md:", out)
+
+    def test_without_git_a_moved_path_fails_as_before(self):
+        t = self.repo_with_moved_file()
+        no_git = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, no_git, True)
+        env = dict(os.environ, CHRONICLES_TODAY=TODAY, PATH=no_git)
+        p = subprocess.run([sys.executable, CHECK], cwd=t.root, env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1, p.stdout)
+        self.assertIn("path docs/old/notes.md does not resolve", p.stdout)
+
+    def test_not_a_repository_a_missing_path_fails_as_before(self):
+        t = Tree(self)
+        t.sub(".chronicles/entries/%s.md" % D_CLOSE, "changes: README.md", "changes: docs/old/notes.md")
+        rc, codes, out = t.codes()
+        self.assertEqual((rc, codes), (1, ["E2"]), out)
+
+
 class Modes(unittest.TestCase):
     def test_signal_is_at_most_four_lines(self):
         t = Tree(self)

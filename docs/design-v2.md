@@ -114,7 +114,7 @@ It is Python 3, standard library only, and reads `.chronicles/` from the current
 
 **Errors** (exit 1):
 - **E1** — the digest is over `budget_words`. Default 3,000 words, about 4k tokens.
-- **E2** — a pointer does not resolve: a `[[slug]]`, an `entries/` path, or the file part of a `changes:` or `authority:` path. Sections (§) are not checked.
+- **E2** — a pointer does not resolve: a `[[slug]]`, an `entries/` path, or the file part of a `changes:` or `authority:` path. Sections (§) are not checked. An entry's `changes:` path also resolves if git history shows it once existed (any commit on any ref; without git, only the current tree counts), because immutable entries must not stop the project from moving or deleting files; digest and `authority:` paths must exist now.
 - **E3** — a v2 entry is malformed: the H1 is not `# YYYY-MM-DD HHMM — title`; the filename's date and time differ from the H1's; `kind:` or `changes:` is missing; or `kind: correction` has neither `supersedes:` nor `missed:`.
 - **E4** — a `supersedes:`/`refines:` target is missing or is the entry itself. (Not "newer than the entry": entries carry the event's time, so a later-written entry may rightly refine one stamped after it.)
 - **E5** — an Open item has no id, or a duplicate id; or an entry at or before `applied-through` closes an id that is still listed.

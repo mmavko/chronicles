@@ -1,4 +1,4 @@
-<!-- chronicles-version: 0.1.3 -->
+<!-- chronicles-version: 0.1.4 -->
 # Chronicles — the procedure
 
 Chronicles is a project-memory workflow for Claude Code: <https://github.com/mmavko/chronicles>.
@@ -149,7 +149,9 @@ cannot run). `--strict` makes warnings fail. `--list` prints every entry, newest
 orientation cost and missed-question counts. `--signal` is the short form for the hook.
 
 Errors: E1 digest over budget; E2 a pointer (`[[slug]]`, `entries/` path, `changes:` or
-`authority:` file) does not resolve; E3 a v2 entry is malformed; E4 a `supersedes:` or
+`authority:` file) does not resolve; an entry's `changes:` path also resolves if git history
+shows it once existed, because entries are immutable and must not stop the project from moving
+or deleting files (pointers in the digest and `authority:` must exist now); E3 a v2 entry is malformed; E4 a `supersedes:` or
 `refines:` target is missing or is the entry itself; E5 an Open item has no id or a
 duplicate id, or an already-applied entry closes an id still listed; E6 the digest points to a
 superseded entry and not also to its successor.

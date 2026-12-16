@@ -23,6 +23,11 @@ states the current rule and points.
 Entries are immutable. A decision that replaces an earlier one is a new entry that names the
 old one. Corrections are new events, not edits of history.
 
+Immutability must not freeze the project around the chronicle. An entry's `changes:` names
+files as they were when it was written, so the checker accepts a path that git history shows
+once existed: the project stays free to move and delete files, and an entry is never edited to
+follow them. The digest is live state, so its pointers must resolve in the current tree.
+
 ## Four facts the design rests on
 
 ### 1. A hook must not carry large content

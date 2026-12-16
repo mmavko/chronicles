@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# chronicles-version: 0.1.3
+# chronicles-version: 0.1.4
 """chronicles-check: mechanical quality control for a project's .chronicles/ folder.
 
 Run from the project root. Python 3 standard library only.
@@ -11,7 +11,8 @@ Run from the project root. Python 3 standard library only.
   chronicles-check --who E     entries that supersede, refine or close entry E
   chronicles-check --metrics   orientation cost, entries since reconcile, missed per month
 
-Errors  E1 digest over budget; E2 pointer does not resolve; E3 v2 entry malformed;
+Errors  E1 digest over budget; E2 pointer does not resolve (an entry's changes: path also
+        resolves if git history shows it once existed); E3 v2 entry malformed;
         E4 supersedes/refines target bad; E5 open-item id problem; E6 digest points to a
         superseded entry without its successor.
 Warnings W1 digest over 85% of budget; W2 entry over 500 words; W3 says it reverses
@@ -21,9 +22,10 @@ Warnings W1 digest over 85% of budget; W2 entry over 500 words; W3 says it rever
 import datetime
 import os
 import re
+import subprocess
 import sys
 
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 SUPPORTED_FORMATS = {"3"}
 DEFAULT_BUDGET = 3000
 KINDS = {"decision", "finding", "correction", "event"}
@@ -190,6 +192,7 @@ class Project:
                 self.refined_by.setdefault(t, set()).add(e.slug)
         for _, a, b in self.cutover:
             self.superseded_by.setdefault(a, set()).add(b)
+        self._history = False  # not loaded yet; None once loaded means "no git history"
 
     def read_config(self):
         path = os.path.join(self.dir, "config")
@@ -342,7 +345,40 @@ class Project:
                         % (s, ", ".join(sorted(succ))))
         return findings, dwords
 
-    def check_paths(self, add, where, value):
+    def history_paths(self):
+        """Every path (and its parent directories) that any commit in git history touched,
+        relative to the project root; None when there is no git or no repository.
+        Loaded once, on first need, with a single git call."""
+        if self._history is False:
+            self._history = None
+            try:
+                p = subprocess.run(
+                    ["git", "-C", self.root, "log", "--all", "--no-renames", "--name-only",
+                     "--relative", "--format=", "-z"],
+                    capture_output=True, timeout=60)
+            except (OSError, subprocess.SubprocessError):
+                return None
+            if p.returncode == 0:
+                paths = set()
+                for raw in p.stdout.split(b"\0"):
+                    path = raw.strip(b"\n").decode("utf-8", "replace")
+                    while path and path not in paths:
+                        paths.add(path)
+                        path = path.rpartition("/")[0]
+                self._history = paths
+        return self._history
+
+    def path_resolves(self, tok, historical):
+        if os.path.exists(os.path.join(self.root, tok)):
+            return True
+        if not historical:
+            return False
+        hist = self.history_paths()
+        return bool(hist) and os.path.normpath(tok).rstrip("/") in hist
+
+    def check_paths(self, add, where, value, historical=False):
+        """E2 on path pointers. historical=True (an entry's changes:) also accepts a path that
+        git history shows once existed: entries are immutable, so they must survive moves."""
         if not value or value.lower() in ("none", "n/a", "-"):
             return
         for tok in re.split(r"[;,]", value):
@@ -351,7 +387,7 @@ class Project:
             if not tok or re.search(r"\s", tok) or any(c in tok for c in "*<>"):
                 continue
             if "/" in tok or re.search(r"\.\w{1,5}$", tok):
-                if not os.path.exists(os.path.join(self.root, tok)):
+                if not self.path_resolves(tok, historical):
                     add("E2", where, "path %s does not resolve" % tok)
 
     def check_entry(self, e, add):
@@ -396,7 +432,7 @@ class Project:
         if not changes or not changes[0][1]:
             add("E3", e.rel, "changes: is missing")
         else:
-            self.check_paths(add, "%s:%d" % (e.rel, changes[0][0]), changes[0][1])
+            self.check_paths(add, "%s:%d" % (e.rel, changes[0][0]), changes[0][1], historical=True)
         if kind == "correction" and not (e.fields.get("supersedes") or e.fields.get("missed")):
             add("E3", e.rel, "kind: correction has neither supersedes: nor missed:")
         # warnings
